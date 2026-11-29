@@ -560,7 +560,7 @@
     GP.newTeamShifts();
     if (p.contract) p.contract.years = Math.max(0, p.contract.years - 1);
     // shop: three random temptations
-    const shop = U.shuffle(GP.SHOP.map((x) => x.id)).slice(0, 3);
+    const shop = GP.shopPick(3);
     S.off = { step: 'review', report, shop, bought: [], forced: p.age >= 41 };
     S.screen = 'offseason'; S.tab = 'race'; S.modal = null;
     GP.save();
@@ -632,6 +632,9 @@
   };
 
   /* ---------- off-season shop ---------- */
+  /* the winter offers: only things you can still use (no second move to Switzerland) */
+  GP.shopOk = (it, p) => !it.avail || it.avail(p || GP.S.player);
+  GP.shopPick = (n) => U.shuffle(GP.SHOP.filter((x) => GP.shopOk(x)).map((x) => x.id)).slice(0, n);
   GP.SHOP = [
     { id: 'goodwood', name: 'Private test at Goodwood', cost: 2500, text: 'Three days of lapping with an engineer and a stopwatch.', fx: (p) => { p.stats.feedback += 2; p.stats.pace += 1; return 'Feedback +2, Pace +1.'; } },
     { id: 'monte', name: 'Monte Carlo Rally', cost: 1500, text: 'Ice, snow and mountain passes at night.', fx: (p) => { p.stats.nerve += 2; p.stats.craft += 1; return 'Nerve +2, Racecraft +1.'; } },

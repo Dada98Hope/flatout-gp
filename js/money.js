@@ -165,8 +165,22 @@
   if (garage) garage.fx = () => { invest('garage', 3000); GP.adj('rep', 0, 1); return 'You own half a Ford dealership in Surrey. It should pay something every winter.'; };
   GP.SHOP.push(
     { id: 'shares', name: 'Shares in a tyre company', cost: 2000, text: 'A broker in the City says racing tyres are the future. Pays a dividend every winter, if the company survives.', fx: () => { invest('shares', 2000); return 'You own 2,000 shares in Corsair Tyres.'; } },
-    { id: 'swiss', name: 'Move to Switzerland', cost: 2500, text: 'A chalet above Lake Geneva and a much smaller tax bill every winter. The newspapers at home will not like it.', fx: (p) => { if (p.swiss) return 'You already live there.'; p.swiss = true; GP.adj('rep', 0, -3, 'tax exile'); GP.S.teams.filter((t) => t.nat === p.nat).forEach((t) => GP.adj('boss', t.id, -4, 'left the country')); return 'You move to Switzerland. Reputation -3, and the bosses at home are cool about it.'; } },
-    { id: 'insure', name: 'Life insurance with Lloyd\'s', cost: 600, text: 'The underwriters charge racing drivers a fortune. If the worst happens, the next driver in the Hall of memory starts with \u00a34,000.', fx: (p) => { p.insured = true; return 'Insured. The premium is taken every winter from now on.'; } },
+    { id: 'swiss', avail: (p) => !p.swiss, name: 'Move to Switzerland', cost: 2500, text: 'A chalet above Lake Geneva and a much smaller tax bill every winter. The newspapers at home will not like it.', fx: (p) => { if (p.swiss) return 'You already live there.'; p.swiss = true; GP.adj('rep', 0, -3, 'tax exile'); GP.S.teams.filter((t) => t.nat === p.nat).forEach((t) => GP.adj('boss', t.id, -4, 'left the country')); return 'You move to Switzerland. Reputation -3, and the bosses at home are cool about it.'; } },
+    { id: 'insure', avail: (p) => !p.insured, name: 'Life insurance with Lloyd\'s', cost: 600, text: 'The underwriters charge racing drivers a fortune. If the worst happens, the next driver in the Hall of memory starts with \u00a34,000.', fx: (p) => { p.insured = true; return 'Insured. The premium is taken every winter from now on.'; } },
+  );
+  /* more ways to spend, or earn, a winter */
+  GP.SHOP.push(
+    { id: 'home', avail: (p) => !!p.swiss, name: 'Move back home', cost: 1500, text: 'The chalet is sold, the tax bill grows again, and the papers forgive you.', fx: (p) => { p.swiss = false; GP.adj('rep', 0, 3, 'came home'); GP.S.teams.filter((t) => t.nat === p.nat).forEach((t) => GP.adj('boss', t.id, 3, 'came home')); return 'Home again. Reputation +3, and the bosses at home warm to you.'; } },
+    { id: 'manager', avail: (p) => !p.manager, name: 'Hire a business manager', cost: 1500, text: 'A quiet man with a briefcase who knows the tax rules better than the taxman.', fx: (p) => { p.manager = true; return 'From next winter your tax bill is smaller.'; } },
+    { id: 'factory', avail: () => !!myT(), name: 'Spend the winter at the factory', cost: 0, text: 'No pay, long days, and cold tea in the drawing office. The mechanics will remember it.', fx: (p) => { p.stats.feedback += 1; GP.adj('mech', myT(), 10, 'a winter at the factory'); GP.adj('boss', myT(), 4, 'a winter at the factory'); return 'Feedback +1. The crew and the boss think better of you.'; } },
+    { id: 'ice', name: 'Ice racing in Sweden', cost: 1200, risk: true, text: 'Studded tyres on a frozen lake. Sideways at a hundred miles an hour.', fx: (p) => { if (U.chance(0.04)) return GP.offseasonCrash('an ice race at \u00c5re'); p.stats.nerve += 2; p.stats.craft += 1; return 'Nerve +2, Racecraft +1.'; } },
+    { id: 'nassau', name: 'Nassau Speed Week in the Bahamas', cost: -1500, label: 'Take the drive', risk: true, text: 'A sports car, a beach and a cheque from a rich American. The circuit is an airfield.', fx: (p) => { if (U.chance(0.05)) return GP.offseasonCrash('Nassau Speed Week'); GP.adj('rep', 0, 2, 'Nassau Speed Week'); p.stats.craft += 1; return 'Paid, and Racecraft +1. Reputation +2.'; } },
+    { id: 'film', name: 'A part in a motor-racing film', cost: -1200, label: 'Sign up', text: 'You drive for the cameras and say three lines badly. The cheque is real.', fx: () => { GP.adj('rep', 0, 4, 'a film part'); return 'Paid. Reputation +4. The critics are kind about the driving.'; } },
+    { id: 'school', name: 'Teach at a racing drivers\' school', cost: -800, label: 'Take the job', text: 'Rich young men, borrowed cars and a lot of shouting from the pit wall.', fx: (p) => { p.stats.craft += 1; return 'Paid. Explaining it makes you better at it: Racecraft +1.'; } },
+    { id: 'advert', name: 'Advertise hair cream', cost: -1000, label: 'Sign the contract', text: 'Your face in every barber\'s shop in the country. The other drivers will never let you forget it.', fx: () => { GP.adj('rep', 0, 2, 'a hair cream advert'); GP.racers().filter((d) => !d.isPlayer).slice(0, 3).forEach((d) => GP.adj('drv', d.id, -2, 'laughed at your advert')); return 'Paid. Reputation +2, and a few drivers think it is hilarious.'; } },
+    { id: 'harley', name: 'A Harley Street fitness regime', cost: 1200, text: 'Cold baths, a medicine ball and a doctor with very firm opinions.', fx: (p) => { p.stats.cons += 1; p.stats.nerve += 1; return 'Consistency +1, Nerve +1.'; } },
+    { id: 'gala', name: 'A charity gala in your honour', cost: 800, text: 'Black tie, a dance band and a raffle for the hospital that patched you up.', fx: () => { GP.adj('rep', 0, 4, 'a charity gala'); GP.racers().filter((d) => d.safety).forEach((d) => GP.adj('drv', d.id, 3, 'the charity gala')); return 'Reputation +4. The safety campaigners approve.'; } },
+    { id: 'flying', name: 'Flying lessons', cost: 700, text: 'A Tiger Moth, a patient instructor and a lot of grass airfields.', fx: (p) => { p.stats.nerve += 1; return 'Nerve +1. You solo in March.'; } },
   );
   function invest(k, v) { (P().invest = P().invest || []).push({ k, v, y: GP.S.year }); }
   const INV = { garage: { name: 'the garage business', bust: 0.08, lo: 0.05, hi: 0.3 }, shares: { name: 'the tyre shares', bust: 0.16, lo: 0.08, hi: 0.5 } };
@@ -201,7 +215,7 @@
       else { p.insured = false; lines.push('You cannot afford the insurance premium. The policy lapses.'); }
     }
     if (p.money > 3000) {
-      const tax = Math.round((p.money - 3000) * (p.swiss ? 0.05 : 0.22) / 10) * 10;
+      const tax = Math.round((p.money - 3000) * (p.swiss ? 0.05 : p.manager ? 0.16 : 0.22) / 10) * 10;
       p.money -= tax;
       lines.push(p.swiss ? `Swiss tax and the chalet: ${U.money(tax)}.` : `The Inland Revenue and the cost of living: ${U.money(tax)}.`);
     }
@@ -221,7 +235,7 @@
   GP.seasonEnd = function () {
     sEnd.apply(this, arguments);
     const S = GP.S;
-    if (S.off && S.off.report && !S.over) { winter(S.off.report); S.off.shop = U.shuffle(GP.SHOP.map((x) => x.id)).slice(0, 4); GP.save(); }
+    if (S.off && S.off.report && !S.over) { winter(S.off.report); S.off.shop = GP.shopPick(4); GP.save(); }
   };
 
   const fin = GP.finishRace;

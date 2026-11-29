@@ -102,7 +102,7 @@
     offShop() { S().off.step = 'shop'; GP.save(); top(); },
     buy(id) {
       const o = S().off, it = GP.SHOP.find((x) => x.id === id), p = S().player;
-      if (o.bought.includes(id) || p.money < it.cost) return;
+      if (o.bought.includes(id) || p.money < it.cost || !GP.shopOk(it, p)) return;
       p.money -= it.cost;
       o.bought.push(id);
       o.result = o.result || {};
