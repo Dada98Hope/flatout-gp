@@ -85,7 +85,7 @@
       text: () => 'A mechanic was badly burned in a refuelling fire last week. The team says his hospital bills are his own affair.',
       choices: [
         { label: 'Pay his bills yourself', tags: ['+Crew', '+Reputation', '-Money', '-Boss'], fx: () => { pay(400); GP.adj('mech', myT(), 10, 'paid the hospital bills'); GP.adj('rep', 0, 1); GP.adj('boss', myT(), -3, 'made him look mean'); return 'The crew will never forget it. Neither will the boss, who looks mean by comparison.'; } },
-        { label: 'Start a collection in the paddock', tags: ['+Crew (a little)', '+Campaigners'], fx: () => { GP.adj('mech', myT(), 4); GP.racers().filter((d) => d.safety).forEach((d) => GP.adj('drv', d.id, 3, 'organised a collection')); return 'Half the paddock chips in. It is not enough, but it helps.'; } },
+        { label: 'Start a collection in the paddock', tags: ['+Crew (a little)', '+Campaigners', '-Money (a little)'], fx: () => { pay(150); GP.adj('mech', myT(), 4); GP.racers().filter((d) => d.safety).forEach((d) => GP.adj('drv', d.id, 3, 'organised a collection')); return 'Half the paddock chips in. It is not enough, but it helps.'; } },
         { label: 'Stay out of it', tags: ['-Crew'], fx: () => { GP.adj('mech', myT(), -4, 'did nothing'); return 'Nobody says anything. That says enough.'; } },
       ] },
     { id: 'bump', w: 2, make: () => (tr().danger >= 0.5 ? {} : null),
@@ -143,7 +143,7 @@
       choices: [
         { label: 'Fit it for qualifying only', tags: ['+Qualifying pace', '-Crew (a little)'], fx: () => { flag('qtyres'); GP.adj('mech', myT(), -2, 'double the work'); return 'Two gearbox changes in one weekend. The mechanics grumble.'; } },
         { label: 'Race it too', tags: ['+Pace', '-Reliability'], fx: () => { flag('fuel'); return 'The ratios are perfect. The bearings are a mystery.'; } },
-        { label: 'Keep the old box', tags: ['+Reliability'], fx: () => 'Known quantity. Known slowness.' },
+        { label: 'Keep the old box', tags: ['~Nothing changes'], fx: () => 'Known quantity. Known slowness.' },
       ] },
     { id: 'old_rival', w: 2, make: () => { const d = other((x) => x.rel <= -25 && x.age >= 33); return d ? { d: d.id } : null; },
       title: 'An old enemy grows old',
@@ -163,7 +163,7 @@
       title: 'The road to the next race',
       text: () => 'The team flies to the next race. You could fly with them, or drive your own car through the night and take a week\'s holiday on the way.',
       choices: [
-        { label: 'Fly with the team', tags: ['+Crew', '+Boss (a little)'], fx: () => { GP.adj('mech', myT(), 3, 'travelled with the team'); GP.adj('boss', myT(), 1); return 'Card games at 10,000 feet.'; } },
+        { label: 'Fly with the team', tags: ['+Crew', '+Boss (a little)', '-Tired'], fx: () => { GP.adj('mech', myT(), 3, 'travelled with the team'); GP.adj('boss', myT(), 1); flag('tired'); return 'Card games at 10,000 feet until the small hours.'; } },
         { label: 'Drive yourself, slowly', tags: ['+Rested', '-Crew (a little)'], fx: () => { flag('rested'); GP.adj('mech', myT(), -2); return 'Mountain passes, small hotels, no newspapers. You arrive a new man.'; } },
       ] },
     { id: 'scout', w: 2, make: () => { const t = [...GP.S.teams].sort((a, b) => b.prestige - a.prestige).find((x) => x.id !== myT()); return t && GP.mate() ? { t: t.id, d: GP.mate().id } : null; },
@@ -171,7 +171,7 @@
       text: (c) => `Word reaches you that ${GP.team(c.t).boss} of ${GP.team(c.t).name} will be timing you against ${nm(c.d)} this weekend.`,
       choices: [
         { label: 'Drive to impress', tags: ['+Focus', '+Rival boss', '-Tired'], fx: (c) => { flag('focused'); flag('tired'); GP.adj('boss', c.t, 5, 'caught his eye'); return 'You will give him something to write down.'; } },
-        { label: 'Drive your own race', tags: ['+Rested'], fx: () => { flag('rested'); return 'You put it out of your mind. Mostly.'; } },
+        { label: 'Drive your own race', tags: ['~Rested, if you can switch off'], fx: () => { if (U.chance(0.5)) { flag('rested'); return 'You put it out of your mind. Mostly.'; } return 'You cannot stop thinking about the scout. A restless night.'; } },
         { label: 'Tell your boss about it', tags: ['+Boss', '-Rival boss'], fx: (c) => { GP.adj('boss', myT(), 5, 'your loyalty'); GP.adj('boss', c.t, -4, 'told on him'); return 'Your boss is pleased. The scout is not.'; } },
       ] },
     { id: 'brewery', w: 2, make: () => ({ amt: 300 + U.ri(1, 6) * 50 }),

@@ -720,7 +720,7 @@
       choices: [
         { label: 'Promise a podium', tags: ['+Boss', '~Top three or else'], fx: () => { GP.adj('boss', myT(), 6, 'you promised a podium'); flag('promise'); return 'He nods slowly. "Top three, then." You had better deliver.'; } },
         { label: 'Tell him the car is the problem', tags: ['+Car', '-Boss', '-Crew'], fx: () => { const t = GP.myTeam(); GP.adj('boss', t.id, -7, 'you blamed the car'); GP.adj('mech', t.id, -8, 'you blamed their work'); const k = U.pick(['power', 'handling']); const g = GP.devPush(t, k, 2.2); return g ? `The mechanics hear about it within the hour. But the engineers rush a new part through: ${k === 'power' ? 'engine' : 'chassis'} +${g}.` : 'The mechanics hear about it within the hour, and the engineers find nothing new.'; } },
-        { label: '"I\'ll keep working."', tags: ['+Boss (a little)', '+Feedback'], fx: () => { GP.adj('boss', myT(), 2); GP.S.player.xp.feedback += 1; return 'Unimpressed, but calmer.'; } },
+        { label: '"I\'ll keep working."', tags: ['+Boss (a little)', '+Feedback', '-Tired'], fx: () => { GP.adj('boss', myT(), 2); GP.S.player.xp.feedback += 1; flag('tired'); return 'Unimpressed, but calmer. You are in the drawing office until midnight.'; } },
       ] },
     { id: 'safety', w: 2, make: () => { const d = otherDriver((x) => x.safety); const tr = GP.track(GP.S.wk.trackId); return d && tr.danger >= 0.5 ? { d: d.id } : null; },
       title: 'The safety campaign',
@@ -734,7 +734,7 @@
       text: () => 'Half the grid is downstairs at the bar with a jazz trio and a lot of champagne.',
       choices: [
         { label: 'Join them', tags: ['+Three drivers', '-Hangover'], fx: () => { const pool = U.shuffle(GP.racers().filter((d) => !d.isPlayer)).slice(0, 3); pool.forEach((d) => GP.adj('drv', d.id, 6, 'a long night together')); flag('hangover'); return `You end the night singing with ${pool.map((d) => d.name).join(', ')}. Your head will hurt in practice.`; } },
-        { label: 'An early night', tags: ['+Rested', '+Consistency'], fx: () => { GP.S.player.xp.cons += 1; flag('rested'); const d = U.pick(GP.racers().filter((x) => !x.isPlayer)); if (d) GP.adj('drv', d.id, -3, 'you skipped the party'); return 'You sleep well. Someone was thrown into the pool at 3am, and noticed you were not there.'; } },
+        { label: 'An early night', tags: ['+Rested', '+Consistency', '-One driver (a little)'], fx: () => { GP.S.player.xp.cons += 1; flag('rested'); const d = U.pick(GP.racers().filter((x) => !x.isPlayer)); if (d) GP.adj('drv', d.id, -3, 'you skipped the party'); return 'You sleep well. Someone was thrown into the pool at 3am, and noticed you were not there.'; } },
       ] },
     { id: 'sponsor', w: 2, make: () => ({ amt: 400 + U.ri(1, 8) * 100 }),
       title: 'An oil company calls',
@@ -763,7 +763,7 @@
       choices: [
         { label: 'Share them', tags: ['+Team-mate', '-He gets quicker'], fx: (c) => { GP.adj('drv', c.d, 10, 'you shared your notes'); flag('mateBoost'); return 'He is grateful. He may also be quicker this weekend.'; } },
         { label: 'Swap: yours for his', tags: ['+Setup feedback', '-He gets quicker', '-Boss'], fx: (c) => { GP.adj('drv', c.d, 3, 'a fair swap'); flag('mateBoost'); flag('notes'); GP.adj('boss', myT(), -3, 'drivers comparing notes'); return 'You both learn something. The boss prefers his drivers to compete, not cooperate.'; } },
-        { label: 'Keep them to yourself', tags: ['-Team-mate'], fx: (c) => { GP.adj('drv', c.d, -8, 'you refused to share'); return 'He shrugs, but he will not forget.'; } },
+        { label: 'Keep them to yourself', tags: ['+He gains nothing from you', '-Team-mate'], fx: (c) => { GP.adj('drv', c.d, -8, 'you refused to share'); return 'He shrugs, but he will not forget.'; } },
       ] },
     { id: 'fear', w: 2, make: () => (GP.track(GP.S.wk.trackId).danger >= 0.6 ? {} : null),
       title: 'The question',
@@ -791,14 +791,14 @@
       text: () => `${GP.myTeam().chief} wheels out a high-compression engine. "More power. Might not last the distance."`,
       choices: [
         { label: 'Fit it', tags: ['+Engine power', '-Reliability'], fx: () => { flag('engine'); return 'It sounds magnificent. And angry.'; } },
-        { label: 'Stick with the standard unit', tags: ['+Reliability'], fx: () => 'Safe choice.' },
+        { label: 'Stick with the standard unit', tags: ['~Nothing changes'], fx: () => 'Safe choice.' },
       ] },
     { id: 'fan', w: 1, make: () => ({}),
       title: 'A boy at the fence',
       text: () => 'A boy of about ten waits by the paddock fence with an autograph book and a drawing of your car.',
       choices: [
-        { label: 'Sign it and give him your gloves', tags: ['+Reputation'], fx: () => { GP.adj('rep', 0, 2); return 'His face lights up. A photographer catches the moment.'; } },
-        { label: 'Wave and keep walking', tags: ['+Focus'], fx: () => { flag('focused'); return 'You have a race to think about.'; } },
+        { label: 'Sign it and give him your gloves', tags: ['+Reputation', '-Boss (a little)'], fx: () => { GP.adj('rep', 0, 2); GP.adj('boss', myT(), -1, 'late for the briefing'); return 'His face lights up. A photographer catches the moment.'; } },
+        { label: 'Wave and keep walking', tags: ['+Focus', '-Reputation (a little)'], fx: () => { flag('focused'); GP.adj('rep', 0, -1, 'snubbed a young fan'); return 'You have a race to think about.'; } },
       ] },
     { id: 'tyres', w: 2, make: () => (GP.myTeam() ? {} : null),
       title: 'A man from the tyre company',
@@ -826,14 +826,14 @@
       text: () => 'A pre-war champion, now grey and walking with a stick, offers to walk the circuit with you this afternoon.',
       choices: [
         { label: 'Walk the circuit with him', tags: ['+Racecraft', '-Reputation (a little)'], fx: () => { GP.S.player.xp.craft += 2; GP.adj('rep', 0, -1); return 'He shows you lines nobody uses any more. You miss the press call.'; } },
-        { label: 'Pose for photos together', tags: ['+Reputation'], fx: () => { GP.adj('rep', 0, 3); return 'The picture runs in every paper on Monday.'; } },
+        { label: 'Pose for photos together', tags: ['+Reputation', '-Crew (a little)'], fx: () => { GP.adj('rep', 0, 2); GP.adj('mech', myT(), -2, 'missed the debrief'); return 'The picture runs in every paper on Monday.'; } },
       ] },
     { id: 'test_day', w: 2, make: () => (GP.myTeam() ? {} : null),
       title: 'Monday testing',
       text: () => `${GP.myTeam().boss} wants you to stay after the race for a day of tyre testing. A sports car team has offered you ${U.money(400)} to drive for them that day instead.`,
       choices: [
-        { label: 'Stay and test', tags: ['+Boss', '+Feedback'], fx: () => { GP.adj('boss', myT(), 6, 'stayed for testing'); GP.S.player.xp.feedback += 2; return 'Eighty laps of the same corner. The engineers love it.'; } },
-        { label: 'Take the sports car drive', tags: ['+Money', '-Boss'], fx: () => { GP.S.player.money += 400; GP.adj('boss', myT(), -5, 'chose a paid drive'); return 'A good fee. Your boss has to find another test driver.'; } },
+        { label: 'Stay and test', tags: ['+Boss', '+Feedback', '-Tired'], fx: () => { GP.adj('boss', myT(), 6, 'stayed for testing'); GP.S.player.xp.feedback += 2; flag('tired'); return 'Eighty laps of the same corner. The engineers love it.'; } },
+        { label: 'Take the sports car drive', tags: ['+Money', '-Boss'], fx: () => { GP.S.player.money += 400 + Math.round(GP.S.player.rep) * 15; GP.adj('boss', myT(), -5, 'chose a paid drive'); return 'A good fee. Your boss has to find another test driver.'; } },
       ] },
   ];
 

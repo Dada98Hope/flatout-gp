@@ -270,7 +270,7 @@
     const A = GP.APPROACH[key];
     const rain = w.rainQ;
     if (key === 'ragged') S.player.xp.nerve += 0.6;
-    const crashP = 0.0065 * (0.5 + GP.dangerEff()) * A.risk * playerRisk(rain);
+    const crashP = 0.0065 * (0.5 + GP.dangerEff()) * A.risk * playerRisk(rain) * (w.flags.twitchy ? 1.7 : 1);
     if (U.chance(crashP)) {
       const info = playerCrash('qualifying', key === 'ragged' ? 0.1 : 0);
       q.left = 0;
@@ -822,7 +822,8 @@
       if (!row.out) {
         const pos = row.pos;
         p.career.points += row.pts;
-        p.money += row.pts * 400 + (pos === 1 ? 1500 : 0);
+        // starting and prize money: a bonus on top of the salary, not a fortune in itself
+        p.money += row.pts * 120 + (pos === 1 ? 800 : 0);
         p.xp.pace += row.pts ? 2 : 1; p.xp.cons += 1;
         if (pos === 1) { p.career.wins++; GP.adj('rep', 0, 5, 'Grand Prix win'); res.notes.push('VICTORY. The laurel wreath, the anthem, the champagne.'); }
         if (pos <= 3) p.career.podiums++;

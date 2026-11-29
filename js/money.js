@@ -174,7 +174,7 @@
       choices: [
         { label: 'A few hands for \u00a3300', tags: ['~Money'], fx: () => { if (U.chance(0.46)) { P().money += 300; gamble(300, 0); return 'You walk away \u00a3300 up. Quit while ahead.'; } spend(300); gamble(0, 300); return 'The cards go cold. \u00a3300 gone.'; } },
         { label: (c) => `Play big: ${U.money(c.big)}`, tags: ['~Money', '-Tired'], fx: (c) => { GP.S.wk.flags.tired = true; if (U.chance(0.44)) { P().money += c.big; gamble(c.big, 0); GP.adj('rep', 0, 1, 'the talk of the casino'); return `A run of luck at 3am. You win ${U.money(c.big)} and the room applauds.`; } spend(c.big); gamble(0, c.big); return `You lose ${U.money(c.big)} and most of the night.`; } },
-        { label: 'Watch, then go to bed', tags: ['+Rested'], fx: () => { GP.S.wk.flags.rested = true; return 'One of the drivers loses his whole retainer. You sleep well.'; } },
+        { label: 'Watch, then go to bed', tags: ['~Rested, if you can sleep'], fx: () => { if (U.chance(0.5)) { GP.S.wk.flags.rested = true; return 'One of the drivers loses his whole retainer. You sleep well.'; } return 'You lie awake doing the sums on his losses. No rest tonight.'; } },
       ] },
     { id: 'crew_poker', w: 2, make: () => (GP.myTeam() && P().money >= 200 ? {} : null),
       title: 'Poker in the transporter',
