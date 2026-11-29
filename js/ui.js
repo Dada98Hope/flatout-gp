@@ -190,12 +190,12 @@ const effLine = (kind, x) => { const e = GP.relEffects ? GP.relEffects(kind, x) 
       const two = perk.best && perk.best.includes(s.key);
       const tot = d ? Math.max(20, d.r * 10 + d.b) : null;
       const grade = tot == null ? '' : tot >= 85 ? 'hot' : tot >= 70 ? 'good' : tot < 40 ? 'bad' : '';
-      const lo = (perk.redMin && perk.redMin[s.key]) || 1, hi = (perk.redMax && perk.redMax[s.key]) || 9;
-      const rule = two ? 'Two red dice, the higher counts' : lo > 1 || hi < 9 ? `Red die only rolls ${lo} to ${hi}` : '';
+      const lo = (perk.redMin && perk.redMin[s.key]) || 1, hi = (perk.redMax && perk.redMax[s.key]) || GP.RED_MAX;
+      const rule = two ? 'Two red dice, the higher counts' : lo > 1 || hi < GP.RED_MAX ? `Red die only rolls ${lo} to ${hi}` : '';
       return `<div class="alloc-row dice-row"><div><b>${s.name}</b><small>${s.hint}</small>${rule ? `<small class="die-rule">\u2605 ${rule}</small>` : ''}</div>
         <div class="dice-ctl">
           ${two ? `<span class="die red ${roll ? 'tumble' : 'spent'}" aria-label="Second red die, the lower one is dropped"><b>${d && !roll && d.alt != null ? d.alt : '?'}</b></span>` : ''}
-          <span class="die red ${roll ? 'tumble' : ''} ${lo > 1 || hi < 9 ? 'ruled' : ''}" data-lo="${lo}" data-hi="${hi}" aria-label="Red die, ${lo} to ${hi}"><b>${d && !roll ? d.r : '?'}</b></span>
+          <span class="die red ${roll ? 'tumble' : ''} ${lo > 1 || hi < GP.RED_MAX ? 'ruled' : ''}" data-lo="${lo}" data-hi="${hi}" aria-label="Red die, ${lo} to ${hi}"><b>${d && !roll ? d.r : '?'}</b></span>
           <span class="die blue ${roll ? 'tumble' : ''}" aria-label="Blue die"><b>${d && !roll ? d.b : '?'}</b></span>
           <span class="dice-tot ${roll ? '' : grade}">${tot != null && !roll ? tot : '\u2014'}</span>
           ${d ? btn('roll', 'Reroll', { arg: s.key, cls: 'ghost dice-b', dis: GP.rerollsLeft(c) <= 0 || !!c.rolling }) : btn('roll', 'Roll', { arg: s.key, cls: 'small dice-b', dis: !!c.rolling })}
@@ -204,7 +204,7 @@ const effLine = (kind, x) => { const e = GP.relEffects ? GP.relEffects(kind, x) 
     return `<div class="card stats-alloc">
       ${ch('Talent', `<span class="pool">${GP.rerollsLeft(c)} reroll${GP.rerollsLeft(c) === 1 ? '' : 's'} left</span>`)}
       ${rows}
-      <p class="muted small" style="margin-top:6px">The red die sets the tens (1 to 9), the blue die adds 1 to 9. A red 8 and a blue 3 is 83, a red 9 and a blue 9 is 99. Anything under 20 counts as 20. Your background sets your reputation, your money and how the dice behave. Changing background clears your rolls.${GP.legacyBonus() ? ` Past champions give you ${GP.legacyBonus()} extra reroll${GP.legacyBonus() > 1 ? 's' : ''}.` : ''}</p>
+      <p class="muted small" style="margin-top:6px">The red die sets the tens (1 to 6), the blue die adds 1 to 9. A red 5 and a blue 3 is 53, a red 6 and a blue 9 is 69. Rolling is a gamble: higher peaks than a balanced start, deeper holes, and no 90s. Anything under 20 counts as 20. Your background sets your reputation, your money and how the dice behave. Changing background clears your rolls.${GP.legacyBonus() ? ` Past champions give you ${GP.legacyBonus()} extra reroll${GP.legacyBonus() > 1 ? 's' : ''}.` : ''}</p>
     </div>`;
   }
 

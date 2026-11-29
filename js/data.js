@@ -92,11 +92,13 @@ GP.STATS = [
   { key: 'cons', name: 'Consistency', hint: 'Mistakes and crashes' },
 ];
 
+/* the red die is a d6: it sets the tens, 1 to 6. The blue die adds 1 to 9. */
+GP.RED_MAX = 6;
 GP.ARCHETYPES = [
   { id: 'club', name: 'Club racer', text: 'Years of Goodwood club meetings. Balanced, broke and hungry.', stats: { pace: 56, craft: 54, feedback: 50, nerve: 52, cons: 54 }, rep: 8, money: 600 , dice: { rerolls: 5, text: 'Hungry: 5 rerolls instead of 3.' } },
   { id: 'gent', name: 'Gentleman driver', text: 'Old money and a private Maserati. Slower, but people return your calls.', stats: { pace: 50, craft: 48, feedback: 48, nerve: 50, cons: 56 }, rep: 18, money: 5000 , dice: { rerolls: 1, text: 'Money cannot buy talent: only 1 reroll.' } },
   { id: 'mech', name: 'Mechanic\'s son', text: 'Grew up under cars. Knows exactly what a chassis is telling him.', stats: { pace: 53, craft: 50, feedback: 66, nerve: 48, cons: 55 }, rep: 5, money: 300 , dice: { rerolls: 3, best: ['feedback'], text: 'Feedback rolls two red dice and keeps the higher.' } },
-  { id: 'moto', name: 'Motorcycle champion', text: 'Fearless on two wheels, now on four. Quick and a bit wild.', stats: { pace: 60, craft: 56, feedback: 44, nerve: 64, cons: 44 }, rep: 14, money: 1200 , dice: { rerolls: 3, redMin: { pace: 3, nerve: 3 }, redMax: { cons: 7 }, text: 'Pace and Nerve red dice never roll below 3. Consistency\'s never above 7.' } },
+  { id: 'moto', name: 'Motorcycle champion', text: 'Fearless on two wheels, now on four. Quick and a bit wild.', stats: { pace: 60, craft: 56, feedback: 44, nerve: 64, cons: 44 }, rep: 14, money: 1200 , dice: { rerolls: 3, redMin: { pace: 3, nerve: 3 }, redMax: { cons: 4 }, text: 'Pace and Nerve red dice never roll below 3. Consistency\'s never above 4.' } },
 ];
 
 GP.FAILS = ['gearbox seized', 'engine let go', 'oil pressure dropped', 'fuel pump failed', 'magneto packed up', 'a driveshaft broke', 'the engine overheated', 'a piston went'];

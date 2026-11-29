@@ -43,7 +43,7 @@
       // each background bends the dice its own way
       const P = GP.ARCHETYPES.find((x) => x.id === c.arche).dice || {};
       keys.forEach((k) => {
-        const lo = (P.redMin && P.redMin[k]) || 1, hi = (P.redMax && P.redMax[k]) || 9;
+        const lo = (P.redMin && P.redMin[k]) || 1, hi = (P.redMax && P.redMax[k]) || GP.RED_MAX;
         let r = U.ri(lo, hi), alt = null;
         if (P.best && P.best.includes(k)) { const r2 = U.ri(lo, hi); alt = Math.min(r, r2); r = Math.max(r, r2); }
         c.dice[k] = { r, b: U.ri(1, 9), alt };
@@ -52,7 +52,7 @@
       // let the dice tumble before they land
       setTimeout(() => {
         const faces = document.querySelectorAll('.die.tumble b');
-        const spin = setInterval(() => faces.forEach((f) => { const p = f.parentNode; f.textContent = p.classList.contains('red') ? U.ri(+(p.dataset.lo || 1), +(p.dataset.hi || 9)) : U.ri(1, 9); }), 60);
+        const spin = setInterval(() => faces.forEach((f) => { const p = f.parentNode; f.textContent = p.classList.contains('red') ? U.ri(+(p.dataset.lo || 1), +(p.dataset.hi || GP.RED_MAX)) : U.ri(1, 9); }), 60);
         setTimeout(() => { clearInterval(spin); c.rolling = null; GP.render(); }, 800);
       }, 0);
     },
