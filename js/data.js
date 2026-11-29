@@ -74,8 +74,8 @@ GP.POINTS = [9, 6, 4, 3, 2, 1];
 GP.APPROACH = {
   conserve: { label: 'Conserve', sub: 'Nurse the car', perf: -2.6, risk: 0.45, wear: 0.5 },
   steady: { label: 'Steady', sub: 'Race pace', perf: 0, risk: 1, wear: 1 },
-  push: { label: 'Push', sub: 'Lean on it', perf: 2, risk: 2.1, wear: 1.5 },
-  ragged: { label: 'Ragged edge', sub: 'Ten-tenths', perf: 4, risk: 4.6, wear: 2.3 },
+  push: { label: 'Push', sub: 'Lean on it. Mistakes happen', perf: 2, risk: 2.7, wear: 1.5 },
+  ragged: { label: 'Ragged edge', sub: 'Ten-tenths. Worse every lap', perf: 4, risk: 7.5, wear: 2.3 },
 };
 
 GP.MIXTURE = {

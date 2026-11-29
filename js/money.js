@@ -68,6 +68,45 @@
     { id: 'marshals', name: 'Pay for extra marshals at the worst corner', cost: 800, tags: ['+Safer crashes'], text: 'Fire extinguishers, a doctor and six men who know what to do.', fx: () => { fl('marshals'); GP.racers().filter((d) => d.safety).forEach((d) => GP.adj('drv', d.id, 3, 'you paid for marshals')); return 'The safety campaigners notice. So, perhaps, will whoever crashes there.'; } },
   ];
 
+  /* ---------- many more errands ---------- */
+  const mate = () => GP.mate();
+  const earn = (n) => { P().money += n; };
+  GP.SERVICES.push(
+    { id: 'masseur', name: 'A Swedish masseur', cost: 250, tags: ['+Rested'], text: 'Strong hands, no conversation, and a smell of liniment that lasts until Sunday.', fx: () => { fl('rested'); return 'You sleep like a child.'; } },
+    { id: 'early', name: 'An early night, alone', cost: 0, tags: ['~Rested, if you can sleep'], text: 'No bar, no cards, no telephone. Just the hotel ceiling.', fx: () => { if (U.chance(0.55)) { fl('rested'); return 'Nine hours. You wake up a new man.'; } return 'You lie awake replaying the first corner. Nothing gained.'; } },
+    { id: 'doctor', name: 'The circuit doctor', cost: 200, tags: ['+Clears tiredness and hangovers'], text: 'A stethoscope, a tonic and a lecture on cigarettes.', fx: () => { const w = GP.S.wk.flags; const had = w.tired || w.hangover || w.shaken; w.tired = false; w.hangover = false; w.shaken = false; return had ? 'Whatever he gave you works. You feel human again.' : 'A clean bill of health, and a bill.'; } },
+    { id: 'walk', name: 'Walk the circuit at dawn', cost: 0, tags: ['+Focus in qualifying', '-Tired'], text: 'Mist on the track, a notebook, every bump and braking marker.', fx: () => { fl('focused'); fl('tired'); return 'You know every inch of it. You also had four hours of sleep.'; } },
+    { id: 'photos', name: 'Aerial photographs of the circuit', cost: 400, tags: ['+Setup feedback', '+Focus in qualifying'], text: 'A man with a light aircraft and a camera. The lines look different from up there.', fx: () => { fl('notes'); fl('focused'); return 'You spread them across the hotel bed and see the circuit as a whole.'; } },
+    { id: 'local', name: 'A local driver shows you the lines', cost: 400, tags: ['+Setup feedback', '+Racecraft'], text: 'He has raced here since before the war and knows where the road cheats.', fx: () => { fl('notes'); P().xp.craft += 1; return 'Three secrets you will not share with anyone.'; } },
+    { id: 'forecaster', name: 'A weather man from the airfield', cost: 200, tags: ['+Know the race-day weather for certain'], text: 'Barometers, balloons and a pipe. He is never wrong, he says.', fx: () => { const w = GP.S.wk; w.forecastSure = true; return w.rainR ? 'He is certain: rain on race day.' : 'He is certain: dry on race day.'; } },
+    { id: 'tyrefitter', name: 'Tip the tyre company\'s fitter', cost: 300, tags: ['+Qualifying pace'], text: 'The best set of the batch, and pressures set by a man who knows.', fx: () => { fl('qtyres'); return 'Your name is chalked on the best set in the truck.'; } },
+    { id: 'qengine', name: 'A hand-built engine for qualifying', cost: 900, tags: ['+Big qualifying pace'], text: 'Built for one lap. Taken out again before the race.', fx: () => { fl('softTyres'); return 'It screams. Do not ask it to last.'; } },
+    { id: 'gearbox', name: 'A freshly rebuilt gearbox', cost: 700, tags: ['+Reliability in the race'], text: 'Flown in overnight from the factory, with new bearings throughout.', fx: () => { fl('relia', (GP.S.wk.flags.relia || 0) + 8); return 'Every gear clicks home like a rifle bolt.'; } },
+    { id: 'plugs', name: 'New plugs, points and a magneto', cost: 250, tags: ['+Reliability in the race'], text: 'The small things that stop a car on the last lap.', fx: () => { fl('relia', (GP.S.wk.flags.relia || 0) + 4); return 'Fresh plugs and a new magneto. The engine note sharpens.'; } },
+    { id: 'extramech', name: 'Hire an extra mechanic', cost: 450, tags: ['+Reliability in the race', '+Crew'], text: 'A good man borrowed from another team for the weekend. No questions asked.', fx: () => { fl('relia', (GP.S.wk.flags.relia || 0) + 3); GP.adj('mech', myT(), 3, 'an extra pair of hands'); return 'The crew are glad of the help.'; } },
+    { id: 'helmet', name: 'A new helmet and goggles', cost: 300, tags: ['+Crashes are less likely to hurt'], text: 'A lighter shell from a saddler in London, and goggles that do not mist.', fx: () => { fl('marshals'); return 'Lighter, stronger and a better fit.'; } },
+    { id: 'scrutineer', name: 'An envelope for the scrutineer', cost: 500, tags: ['+Engine power', '-Reliability', '~You may be caught'], text: 'He will not look too closely at the engine. For a price.', fx: () => { if (U.chance(0.15)) { GP.adj('rep', 0, -4, 'caught bribing a scrutineer'); GP.adj('boss', myT(), -6, 'a bribery scandal'); return 'He takes the money and reports you anyway. The newspapers love it.'; } fl('engine'); return 'He signs the sheet without lifting the bonnet.'; } },
+    { id: 'filmcrew', name: 'Let a film crew mount a camera', cost: 0, tags: ['+\u00a3500', '+Reputation', '-Reliability'], text: 'A heavy camera bolted to the tail. They pay well for the footage.', fx: () => { earn(500); GP.adj('rep', 0, 1, 'film footage'); fl('relia', (GP.S.wk.flags.relia || 0) - 5); return '\u00a3500 in cash, and an extra twenty pounds on the back of the car.'; } },
+    { id: 'magazine', name: 'Tell your story to a magazine', cost: 0, tags: ['+\u00a3300', '+Reputation', '-Boss (a little)'], text: 'Four pages, photographs, and a writer who wants the gossip.', fx: () => { earn(300); GP.adj('rep', 0, 2, 'a magazine profile'); GP.adj('boss', myT(), -2, 'talked to the press'); return 'You say a little too much about the team. The boss reads it.'; } },
+    { id: 'cap', name: 'Wear a sponsor\'s cap all weekend', cost: 0, tags: ['+\u00a3400', '-Reputation (a little)'], text: 'A loud cap from a motor-oil company. Purists wince.', fx: () => { earn(400); GP.adj('rep', 0, -1, 'a garish sponsor\'s cap'); return 'Paid. The old guard mutter about commercialism.'; } },
+    { id: 'hospital', name: 'Sign autographs at the children\'s hospital', cost: 0, tags: ['+Reputation', '-Tired'], text: 'An afternoon on the wards with a box of programmes and a pen.', fx: () => { GP.adj('rep', 0, 3, 'the children\'s hospital'); fl('tired'); return 'The best afternoon of the season. You are exhausted.'; } },
+    { id: 'champagne', name: 'Champagne for the press tent', cost: 350, tags: ['+Reputation'], text: 'Two cases, opened before lunch. Journalists remember who poured.', fx: () => { const g = U.ri(2, 4); GP.adj('rep', 0, g, 'champagne for the press'); return g > 3 ? 'Glowing reports in every paper.' : 'Warm words, here and there.'; } },
+    { id: 'bossdinner', avail: () => !!myT(), name: 'Dinner with your team boss', cost: 300, tags: ['+Boss'], text: 'The best restaurant in town, and two hours of his opinions.', fx: () => { const g = U.ri(4, 9); GP.adj('boss', myT(), g, 'dinner together'); return g > 7 ? 'He talks about next year as if you will be there.' : 'Pleasant. He lets you pay.'; } },
+    { id: 'rivaltea', avail: () => GP.S.teams.length > 1, name: 'Tea with a rival team\'s boss', cost: 200, tags: ['+Another boss', '-Your boss (a little)'], text: 'A quiet table in the hotel garden. People will notice.', fx: () => { const t = U.pick(GP.S.teams.filter((x) => x.id !== myT())); GP.adj('boss', t.id, U.ri(5, 10), 'tea in the garden'); if (myT()) GP.adj('boss', myT(), -2, 'seen with a rival boss'); return `${t.boss} of ${t.name} is charming. Your own boss saw you.`; } },
+    { id: 'nightout', name: 'A night on the town with the drivers', cost: 150, tags: ['+Friends', '~Hangover'], text: 'Dinner, a casino and a fountain at three in the morning.', fx: () => { GP.racers().filter((d) => !d.isPlayer).sort(() => Math.random() - 0.5).slice(0, 3).forEach((d) => GP.adj('drv', d.id, U.ri(2, 5), 'a night out')); if (U.chance(0.45)) { fl('hangover'); return 'A great night. A terrible morning.'; } return 'A great night, and somehow you feel fine.'; } },
+    { id: 'shared', avail: () => !!mate(), name: 'Share notes with your team-mate', cost: 0, tags: ['+Setup feedback', '-He gets quicker too'], text: 'Two sets of laps on one sheet of paper.', fx: () => { fl('mateNotes', (GP.S.wk.flags.mateNotes || 0) + 1); fl('mateBoost'); GP.adj('drv', mate().id, 3, 'shared notes'); return 'You both find something.'; } },
+    { id: 'charm', name: 'A lucky charm from the gate', cost: 50, tags: ['~Who knows?'], text: 'An old woman at the paddock gate. A horseshoe, a medal, a look.', fx: () => { if (U.chance(0.35)) { fl('focused'); return 'You feel strangely calm. Focus in qualifying.'; } return 'You put it in your overalls pocket. It does nothing obvious.'; } },
+  );
+  /* three errands a weekend, never last weekend's three again, and only ones that make sense */
+  GP.svcPick = function () {
+    const S = GP.S, last = S.lastSvc || [];
+    let pool = GP.SERVICES.filter((s) => (!s.avail || s.avail()) && !last.includes(s.id));
+    if (pool.length < 3) pool = GP.SERVICES.filter((s) => !s.avail || s.avail());
+    const pick = U.shuffle(pool.map((s) => s.id)).slice(0, 3);
+    S.lastSvc = pick;
+    return pick;
+  };
+
   GP.buyService = function (id) {
     const w = GP.S.wk, s = GP.SERVICES.find((x) => x.id === id);
     if (!w || !s || (w.bought || []).length || P().money < GP.price(s.cost) || !GP.myTeam()) return;
@@ -228,7 +267,7 @@
     prep.apply(this, arguments);
     const S = GP.S;
     S.socialLeft = 1;
-    if (S.wk) { S.wk.services = U.shuffle(GP.SERVICES.map((s) => s.id)).slice(0, 3); S.wk.bought = []; S.wk.bet = null; }
+    if (S.wk) { S.wk.services = GP.svcPick(); S.wk.bought = []; S.wk.bet = null; }
   };
 
   const sEnd = GP.seasonEnd;
@@ -284,7 +323,7 @@
     const S = GP.S;
     if (S && S.socialLeft == null) {
       S.socialLeft = S.screen === 'offseason' ? 2 : 1;
-      if (S.wk && !S.wk.services) { S.wk.services = U.shuffle(GP.SERVICES.map((x) => x.id)).slice(0, 3); S.wk.bought = []; }
+      if (S.wk && !S.wk.services) { S.wk.services = GP.svcPick(); S.wk.bought = []; }
     }
   };
 

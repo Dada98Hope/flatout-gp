@@ -502,6 +502,13 @@
   GP.teamStandings = () => [...GP.S.teams].sort((a, b) => b.pts - a.pts || GP.countback(a, b) || a.name.localeCompare(b.name));
 
   /* What the career page keeps about a finished (or running) season */
+  /* dominance right now: this season's win share once a few races are in, else last season's */
+  GP.domNow = function () {
+    const S = GP.S, raced = ((S.season && S.season.mine) || []).filter((r) => !r.absent);
+    if (raced.length < 3) return (S.dom || 0) * 0.7;
+    return raced.filter((r) => r.pos === 1).length / raced.length;
+  };
+
   GP.seasonSummary = function (pos) {
     const S = GP.S, me = GP.me(), mine = S.season.mine || [];
     const raced = mine.filter((r) => !r.absent);
@@ -553,6 +560,8 @@
     GP.teamStandings().forEach((t, i) => { t.prestige = U.clamp(Math.round(t.prestige * 0.85 + (95 - i * 6) * 0.15 + U.r(-2, 2)), 30, 97); });
     // reputation fades without results
     p.rep = U.clamp(Math.round(p.rep * 0.88 + (myPos <= 3 ? 4 : 0)), 0, 100);
+    // how completely you dominated this season (share of the races you won): the world responds
+    { const raced = (S.season.mine || []).filter((r) => !r.absent); S.dom = raced.length ? raced.filter((r) => r.pos === 1).length / raced.length : 0; }
     report.push(...GP.growPlayer());
     GP.ageWorld(report);
     // every team builds a new car; nothing ever gets worse
@@ -577,6 +586,8 @@
       // weak ratings learn faster and may grow further in one winter
       const c = GP.catchUp ? GP.catchUp(p.stats[k]) : 0;
       let g = Math.min(4 + Math.round(c * 3), Math.floor((p.xp[k] * (1 + c * 0.5)) / 2.5));
+      // the last few points are the hardest to find: above 88, growth slows to a crawl
+      if (g > 0 && p.stats[k] >= 88) { const raw = g * Math.max(0.08, 1 - (p.stats[k] - 88) / 8); g = Math.floor(raw) + (Math.random() < raw - Math.floor(raw) ? 1 : 0); }
       g = f >= 0 ? Math.round(g * f) : -U.ri(0, 2) + (k === 'feedback' || k === 'craft' ? 1 : 0);
       if (a >= 35 && (k === 'pace' || k === 'nerve')) g -= U.ri(1, 2);
       if (g) {
@@ -610,6 +621,15 @@
     });
     const n = U.ri(3, 5);
     for (let i = 0; i < n; i++) S.drivers.push(GP.genDriver({ rookie: true }));
+    // now and then a prodigy arrives, and a dominant champion draws them like moths
+    const dom = S.dom || 0;
+    if (U.chance(0.05 + Math.max(0, dom - 0.25) * 0.9)) {
+      const kid = GP.genDriver({ rookie: true, skill: U.ri(82, 90) });
+      kid.age = U.ri(19, 23); kid.prodigy = true;
+      S.drivers.push(kid);
+      report.push({ big: true, text: `A new name everyone is talking about: ${kid.name}, ${kid.age}, from ${GP.NATIONS[kid.nat] || kid.nat}. The team bosses are queueing up.` });
+      GP.news(`${kid.name}, ${kid.age}, is the most exciting young driver in years.`, 'gold');
+    }
     // drop long-gone records to keep saves small
     S.drivers = S.drivers.filter((d) => d.isPlayer || d.status === 'active' || d.titles || d.wins || d.status === 'dead');
   };

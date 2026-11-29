@@ -108,7 +108,7 @@
   /* Player-only modifiers on crash odds */
   function playerRisk(rain) {
     const st = GP.S.player.stats, f = wk().flags;
-    let m = 1.6 - st.cons / 100;
+    let m = 1.3 - st.cons / 250;
     if (rain) m *= 2.2 * (1.4 - st.nerve / 100);
     if (f.hangover) m *= 1.25;
     if (f.tired) m *= 1.1;
@@ -187,7 +187,7 @@
     p.xp.feedback += 0.7;
     const rain = w.rainQ;
     // every run is a risk: once the car feels right, the question is whether to keep pushing
-    const crashP = 0.011 * (0.5 + GP.dangerEff()) * playerRisk(rain);
+    const crashP = 0.015 * (0.5 + GP.dangerEff()) * playerRisk(rain);
     if (U.chance(crashP)) {
       const info = playerCrash('practice', -0.08);
       w.runsLeft = 0;
@@ -272,7 +272,7 @@
     if (key === 'ragged') S.player.xp.nerve += 0.6;
     const crashP = 0.0065 * (0.5 + GP.dangerEff()) * A.risk * playerRisk(rain);
     if (U.chance(crashP)) {
-      const info = playerCrash('qualifying', 0);
+      const info = playerCrash('qualifying', key === 'ragged' ? 0.1 : 0);
       q.left = 0;
       q.laps.unshift({ key, time: null });
       S.modal = info;
@@ -371,6 +371,8 @@
     const tent = {};
     r.prev = running.slice();
     r.pAppr = key;
+    // every stage you stay on the ragged edge, the tyres, brakes and your nerve wear thinner
+    r.rr = key === 'ragged' ? (r.rr || 0) + 1 : 0;
     for (const id of running) {
       const d = GP.drv(id), isP = d.isPlayer;
       const A = isP ? (isStart ? START[key] : GP.APPROACH[key]) : (isStart ? (d.aggr > 70 ? START.aggr : START.normal) : aiApproach(d));
@@ -383,7 +385,7 @@
         perf += M.perf; wear *= M.wear;
         if (w.flags.engine) relia -= 15;
         if (w.flags.fuel) relia -= 10;
-        relia += team.mech / 10 + (r.care || 0);
+        relia += team.mech / 10 + (r.care || 0) + (w.flags.relia || 0);
         if (r.flat > 0) { perf -= 1.4; r.flat--; }
         if (r.tow && r.tow.id) { const ia = running.indexOf(r.tow.id); if (ia >= 0 && ia === running.indexOf('P') - 1) perf += 0.8; else r.tow = null; }
         if (key === 'ragged') S.player.xp.nerve += 0.4;
@@ -395,12 +397,12 @@
       if (flap < r.fl.t) r.fl = { id, t: flap };
       // incidents
       let crashP = 0.0038 * (0.5 + dg) * A.risk * (1.6 - d.cons / 100) * (r.stage === 0 ? 1.8 : 1);
-      if (isP) crashP = 0.0038 * (0.5 + dg) * A.risk * playerRisk(r.rain) * (r.stage === 0 ? 1.8 : 1);
+      if (isP) crashP = 0.0038 * (0.5 + dg) * A.risk * playerRisk(r.rain) * (r.stage === 0 ? 1.8 : 1) * (key === 'ragged' ? 1 + Math.min(1, 0.25 * (r.rr - 1)) : 1);
       else if (r.rain) crashP *= 2.2 * (1.4 - d.wet / 100);
       const failP = 0.02 * ((100 - relia) / 35) * wear;
       const where = U.pick(t.corners);
       if (U.chance(crashP)) {
-        if (isP) { r.pCrash = playerCrash('race', 0); retire(r, id, `${S.player.name} crashes at ${where}!`, 'bad'); }
+        if (isP) { r.pCrash = playerCrash('race', key === 'ragged' ? 0.12 : key === 'push' ? 0.05 : 0); retire(r, id, `${S.player.name} crashes at ${where}!`, 'bad'); }
         else { const res = aiCrash(d, where); retire(r, id, res.text, res.kind); }
         continue;
       }

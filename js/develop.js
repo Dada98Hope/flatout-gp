@@ -46,6 +46,9 @@
     let r = (0.5 + t.tech / 100) * catchUp * (0.7 + t.prestige / 300);
     r *= 0.75 + (t.cash == null ? 60 : t.cash) / 200; // money buys development
     const me = GP.me();
+    // when one driver is winning everything, the others throw money at catching his car
+    const dom = GP.domNow ? GP.domNow() : 0;
+    if (me && me.teamId && me.teamId !== t.id && dom > 0.3) r *= 1 + (dom - 0.3) * 2.4;
     if (me && me.teamId === t.id) {
       // a driver who explains the car well and a happy crew help the engineers
       r *= 1 + (S.player.stats.feedback - 50) / 250 + t.mech / 500;
@@ -111,6 +114,11 @@
     const me = GP.me();
     const myTeamId = me && me.teamId;
     const rankBefore = myTeamId ? GP.carRank(myTeamId) : null;
+    // a crushing season: the governing body brings the new rules forward
+    if ((S.dom || 0) >= 0.5 && S.year + 1 < S.nextFormula && U.chance(0.65)) {
+      S.nextFormula = S.year + 1;
+      report.push({ big: true, text: `Tired of one man winning everything, the governing body brings the new regulations forward to ${S.year + 1}.` });
+    }
     const newFormula = S.year + 1 >= S.nextFormula;
     if (newFormula) {
       S.nextFormula = S.year + 1 + U.ri(5, 7);

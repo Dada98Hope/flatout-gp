@@ -350,7 +350,7 @@ const effLine = (kind, x) => { const e = GP.relEffects ? GP.relEffects(kind, x) 
 
   function viewPaddock() {
     const S = GP.S, w = S.wk, tr = GP.track(w.trackId), me = GP.me(), t = GP.myTeam();
-    const forecast = w.forecast ? 'Rain likely' : 'Dry';
+    const forecast = w.forecastSure ? (w.rainR ? 'Rain, for certain' : 'Dry, for certain') : w.forecast ? 'Rain likely' : 'Dry';
     let body = '', dk = '';
     if (me.injured > 0) {
       body = `<div class="card warn">${ch('Hospital')}<p>You are recovering from your injuries. ${me.injured} more race${me.injured > 1 ? 's' : ''} out.</p></div>`;
@@ -368,7 +368,7 @@ const effLine = (kind, x) => { const e = GP.relEffects ? GP.relEffects(kind, x) 
       }
       const mate = GP.mate();
       const svc = (w.services || []).map((id) => GP.SERVICES.find((s) => s.id === id)).filter(Boolean);
-      const svcCard = svc.length ? `<div class="card">${ch('Errands', `Pick one \u00b7 ${U.money(S.player.money)}`)}${svc.map((s) => { const done = (w.bought || []).includes(s.id); const used = (w.bought || []).length > 0; return `<div class="svc"><div class="svc-t"><b>${E(s.name)}</b>${done ? `<p class="done">${E(w.svcRes[s.id])}</p>` : `<p class="muted small">${E(s.text)}</p>${fxTags(s.tags)}`}</div>${done ? '<span class="tag">Done</span>' : btn('svc', U.money(GP.price(s.cost)), { arg: s.id, cls: 'small svc-b', dis: used || S.player.money < GP.price(s.cost) })}</div>`; }).join('')}</div>` : '';
+      const svcCard = svc.length ? `<div class="card">${ch('Errands', `Pick one \u00b7 ${U.money(S.player.money)}`)}${svc.map((s) => { const done = (w.bought || []).includes(s.id); const used = (w.bought || []).length > 0; return `<div class="svc"><div class="svc-t"><b>${E(s.name)}</b>${done ? `<p class="done">${E(w.svcRes[s.id])}</p>` : `<p class="muted small">${E(s.text)}</p>${fxTags(s.tags)}`}</div>${done ? '<span class="tag">Done</span>' : btn('svc', (GP.price(s.cost) ? U.money(GP.price(s.cost)) : 'Free'), { arg: s.id, cls: 'small svc-b', dis: used || S.player.money < GP.price(s.cost) })}</div>`; }).join('')}</div>` : '';
       body = `${ev}${svcCard}
         <div class="card team-card" style="--c:${t.color};--i:${t.ink}">
           <div class="band"><span>${E(t.name)}</span><em>${me.role === '1' ? 'No.1 driver' : 'No.2 driver'}</em></div>
